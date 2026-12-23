@@ -1,0 +1,38 @@
+name: Build and Push Docker Images
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Build and push hello-service
+        uses: docker/build-push-action@v5
+        with:
+          context: ./backend/helloService
+          push: true
+          tags: ${{ secrets.DOCKERHUB_USERNAME }}/mern-hello:v1
+
+      - name: Build and push profile-service
+        uses: docker/build-push-action@v5
+        with:
+          context: ./backend/profileService
+          push: true
+          tags: ${{ secrets.DOCKERHUB_USERNAME }}/mern-profile:v1
+
+      - name: Build and push frontend
+        uses: docker/build-push-action@v5
+        with:
+          context: ./frontend
+          push: true
+          tags: ${{ secrets.DOCKERHUB_USERNAME }}/mern-frontend:v1
